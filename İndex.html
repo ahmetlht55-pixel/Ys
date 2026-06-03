@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tekamül'e Geçiş Şifa İmtihanı Panosu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at 50% 40%, #0c111d 0%, #04060a 100%);
+            --panel-bg: rgba(18, 24, 38, 0.85);
+            --gold-color: #fbbf24; 
+            --gold-glow: 0 0 25px rgba(251, 191, 36, 0.35);
+            --blue-line: #38bdf8;
+            --blue-glow: 0 0 20px rgba(56, 189, 248, 0.3);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        body { background: var(--bg-gradient); color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; padding: 2.5rem; overflow: hidden; }
+
+        /* Kontroller */
+        .controls { position: absolute; top: 25px; right: 25px; display: flex; gap: 15px; z-index: 10; opacity: 0.3; transition: 0.3s; }
+        .controls:hover { opacity: 1; }
+        .btn-icon { background: none; border: none; color: #475569; cursor: pointer; transition: 0.3s; font-size: 1.5rem; }
+        .btn-icon:hover { color: var(--gold-color); }
+        body.fullscreen .controls { display: none; }
+
+        /* Başlık Alanı (Tam Ortalama) */
+        header { width: 100%; text-align: center; margin-bottom: 2rem; }
+        .main-title { font-size: 3.5rem; font-weight: 800; color: #ffffff; text-shadow: 0 0 20px rgba(255,255,255,0.2); }
+        .subtitle { font-size: 1.2rem; color: var(--blue-line); letter-spacing: 4px; text-transform: uppercase; margin-top: 10px; }
+
+        main { width: 100%; max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: 3rem; align-items: center; justify-content: center; flex-grow: 1; }
+
+        .timer-row { display: flex; justify-content: center; gap: 1.5rem; }
+        .time-box { background: #070a12; border: 1px solid rgba(56, 189, 248, 0.2); border-bottom: 3px solid var(--blue-line); border-radius: 16px; width: 180px; padding: 1.5rem 0; text-align: center; box-shadow: var(--blue-glow); }
+        .time-val { font-size: 3.5rem; font-weight: 800; color: #ffffff; line-height: 1; }
+        .time-lbl { font-size: 0.85rem; color: #64748b; display: block; margin-top: 0.5rem; font-weight: 700; }
+
+        .display-section { background: var(--panel-bg); border: 2px solid var(--gold-color); border-radius: 24px; padding: 5rem; width: 100%; display: flex; align-items: center; justify-content: center; box-shadow: var(--gold-glow); }
+        .display-text { font-size: 2.8rem; font-weight: 700; text-align: center; transition: 0.5s; line-height: 1.4; }
+        .fade-out { opacity: 0; filter: blur(4px); }
+
+        footer { width: 100%; max-width: 1400px; margin: 2rem auto 0 auto; background: #05070c; border: 1px solid rgba(255, 255, 255, 0.04); padding: 1.5rem; border-radius: 16px; border-left: 4px solid var(--blue-line); text-align: center; }
+        .footer-text { font-size: 1.3rem; color: #cbd5e1; font-style: italic; transition: 0.5s; }
+
+        /* Yönetim Paneli */
+        .admin-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(3, 5, 10, 0.98); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; z-index: 100; }
+        .admin-modal.active { display: flex; }
+        .modal-content { background: #111827; border: 1px solid var(--gold-color); width: 90%; max-width: 700px; padding: 2.5rem; border-radius: 24px; }
+        textarea { width: 100%; height: 120px; background: #070a12; border: 1px solid #374151; color: #fff; padding: 1rem; border-radius: 8px; resize: none; margin-bottom: 1rem; }
+        .save-btn { width: 100%; background: var(--gold-color); color: #000; border: none; padding: 1rem; border-radius: 12px; font-weight: 800; cursor: pointer; font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+
+    <div class="controls">
+        <button class="btn-icon" onclick="toggleModal(true)">⚙️</button>
+        <button class="btn-icon" onclick="toggleFullScreen()">⛶</button>
+    </div>
+
+    <header>
+        <div class="main-title">TEKAMÜL'E GEÇİŞ ŞİFA İMTİHANI</div>
+        <div class="subtitle">Muvaffakiyet ve Hazırlık Takip Panosu</div>
+    </header>
+
+    <main>
+        <div class="timer-row">
+            <div class="time-box"><span class="time-val" id="days">00</span><span class="time-lbl">GÜN</span></div>
+            <div class="time-box"><span class="time-val" id="hours">00</span><span class="time-lbl">SAAT</span></div>
+            <div class="time-box"><span class="time-val" id="minutes">00</span><span class="time-lbl">DAKİKA</span></div>
+            <div class="time-box"><span class="time-val" id="seconds">00</span><span class="time-lbl">SANİYE</span></div>
+        </div>
+
+        <section class="display-section">
+            <div class="display-text" id="quoteText">Sistem Başlatılıyor...</div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-text" id="hadisText">Hadis-i Şerif yükleniyor...</div>
+    </footer>
+
+    <div class="admin-modal" id="adminModal">
+        <div class="modal-content">
+            <h2 style="color: var(--gold-color); margin-bottom: 1.5rem;">⚙️ Yönetim Masası</h2>
+            <label style="color:#94a3b8">Dönecek Sözler (Her satıra bir tane):</label>
+            <textarea id="quoteInput"></textarea>
+            <label style="color:#94a3b8">Dönecek Hadisler (Her satıra bir tane):</label>
+            <textarea id="hadisInput"></textarea>
+            <button class="save-btn" onclick="saveAll()">Değişiklikleri Kaydet ve Kapat</button>
+        </div>
+    </div>
+
+    <script>
+        let quotes = ["Gelecek, bugünün hazırlığını yapanlara aittir.", "Başarı, sabırla atılan adımların toplamıdır."];
+        let hadisler = ["\"Kolaylaştırınız, zorlaştırmayınız; müjdeleyiniz, nefret ettirmeyiniz.\" (Buhârî)", "\"Ameller niyetlere göredir.\" (Buhârî)"];
+
+        const targetDate = new Date("June 30, 2026 00:00:00").getTime();
+
+        function updateTimer() {
+            const now = new Date().getTime();
+            const diff = targetDate - now;
+            document.getElementById("days").innerText = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, '0');
+            document.getElementById("hours").innerText = String(Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
+            document.getElementById("minutes").innerText = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+            document.getElementById("seconds").innerText = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, '0');
+        }
+        setInterval(updateTimer, 1000);
+
+        let qIdx = 0, hIdx = 0;
+        function cycleContent() {
+            const qEl = document.getElementById("quoteText");
+            qEl.classList.add("fade-out");
+            setTimeout(() => {
+                qEl.innerText = quotes[qIdx];
+                qEl.classList.remove("fade-out");
+                qIdx = (qIdx + 1) % quotes.length;
+            }, 500);
+
+            const hEl = document.getElementById("hadisText");
+            hEl.style.opacity = 0;
+            setTimeout(() => {
+                hEl.innerText = hadisler[hIdx];
+                hEl.style.opacity = 1;
+                hIdx = (hIdx + 1) % hadisler.length;
+            }, 500);
+        }
+        setInterval(cycleContent, 8000);
+
+        function toggleModal(show) { document.getElementById("adminModal").classList.toggle("active", show); }
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+            else document.exitFullscreen();
+            document.body.classList.toggle("fullscreen");
+        }
+        function saveAll() {
+            quotes = document.getElementById("quoteInput").value.split('\n').filter(l => l.trim() !== "");
+            hadisler = document.getElementById("hadisInput").value.split('\n').filter(l => l.trim() !== "");
+            toggleModal(false);
+        }
+        
+        document.getElementById("quoteInput").value = quotes.join("\n");
+        document.getElementById("hadisInput").value = hadisler.join("\n");
+        cycleContent();
+    </script>
+</body>
+</html>
